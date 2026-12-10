@@ -1,70 +1,69 @@
-# Fake News Detection
-Fake News Detection from Liar Dataset using different major classifiers for better Accuracy
+<!-- README crafted with an animated SVG kit: pure SVG + CSS, no JavaScript, so it renders on GitHub. -->
+<div align="center">
 
+<a href="https://manupoonia78.github.io/#Fake-News-Detection"><img src=".github/assets/banner.svg" width="100%" alt="Fake News Detection: Classifying LIAR statements as true or false with classic NLP."></a>
 
-# Dataset used
-The data source used for this project is LIAR dataset which contains 3 files with .tsv format for test, train and validation. Below is some description about the data files used for this project.
+<br>
 
-LIAR: A BENCHMARK DATASET FOR FAKE NEWS DETECTION
+  <a href="#-quick-start"><img src=".github/assets/btn-start.svg" height="48" alt="Try a prediction"></a>
+  <a href="#-how-it-works"><img src=".github/assets/btn-how.svg" height="48" alt="Pipeline"></a>
 
-William Yang Wang, "Liar, Liar Pants on Fire": A New Benchmark Dataset for Fake News Detection, to appear in Proceedings of the 55th Annual Meeting of the Association for Computational Linguistics (ACL 2017), short paper, Vancouver, BC, Canada, July 30-August 4, ACL.
+<br><br>
 
-the original dataset contained 13 variables/columns for train, test and validation sets as follows:
+<img src="https://img.shields.io/github/languages/top/manupoonia78/Fake-News-Detection?style=flat-square&color=FBBF24&labelColor=0B1118" alt="Top language">
+<img src="https://img.shields.io/github/last-commit/manupoonia78/Fake-News-Detection?style=flat-square&color=FBBF24&labelColor=0B1118" alt="Last commit">
+<img src="https://img.shields.io/github/stars/manupoonia78/Fake-News-Detection?style=flat-square&color=FBBF24&labelColor=0B1118" alt="Stars">
+<img src="https://img.shields.io/github/license/manupoonia78/Fake-News-Detection?style=flat-square&color=FBBF24&labelColor=0B1118" alt="License">
 
-Column 1: the ID of the statement ([ID].json).
-Column 2: the label. (Label class contains: True, Mostly-true, Half-true, Barely-true, FALSE, Pants-fire)
-Column 3: the statement.
-Column 4: the subject(s).
-Column 5: the speaker.
-Column 6: the speaker's job title.
-Column 7: the state info.
-Column 8: the party affiliation.
-Column 9-13: the total credit history count, including the current statement.
-9: barely true counts.
-10: false counts.
-11: half true counts.
-12: mostly true counts.
-13: pants on fire counts.
-Column 14: the context (venue / location of the speech or statement).
-To make things simple we have chosen only 2 variables from this original dataset for this classification. The other variables can be added later to add some more complexity and enhance the features.
+</div>
 
-Below are the columns used to create 3 datasets that have been in used in this project
+<h3 align="center">Type a statement. Get a verdict and a truth probability, from classifiers trained on the LIAR benchmark.</h3>
 
-Column 1: Statement (News headline or text).
-Column 2: Label (Label class contains: True, False)
-You will see that newly created dataset has only 2 classes as compared to 6 from original classes. Below is method used for reducing the number of classes.
+## 🧭 How it works
 
-Original -- New
-True -- True
-Mostly-true -- True
-Half-true -- True
-Barely-true -- False
-False -- False
-Pants-fire -- False
-The dataset used for this project were in csv format named train.csv, test.csv and valid.csv and can be found in repo. The original datasets are in "liar" folder in tsv format.
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#0B1118','primaryTextColor':'#F0F6FC','primaryBorderColor':'#FBBF24','secondaryColor':'#111A24','tertiaryColor':'#0B1118','lineColor':'#F87171','textColor':'#8B949E','fontFamily':'ui-monospace,SFMono-Regular,Menlo,monospace','fontSize':'14px','clusterBkg':'#0B111800','clusterBorder':'#FBBF24','edgeLabelBackground':'#0B1118'}}}%%
+flowchart LR
+  D[("LIAR dataset<br/>12.8k PolitiFact statements")] --> P["DataPrep.py<br/>6 labels → True / False"]
+  P --> F["FeatureSelection.py<br/>counts · TF-IDF · n-grams"]
+  F --> C["classifier.py<br/>NB · LogReg · SVM · SGD · Random Forest"]
+  C --> G["GridSearch +<br/>learning curves"]
+  G --> S[("final_model.sav")]
+  S --> Q["prediction.py<br/>your statement → verdict + probability"]
+```
 
+- **Data:** the LIAR benchmark (Wang, ACL 2017). The six PolitiFact ratings are collapsed to **True / False**, using only the statement text.
+- **Features:** bag-of-words counts, TF-IDF and n-grams, with word2vec embeddings explored in `FeatureSelection.py`.
+- **Models:** Naive Bayes, Logistic Regression, linear SVM, SGD and Random Forest, compared on F1 with k-fold CV and tuned with grid search. The best pipeline is pickled to `final_model.sav`.
 
+## 🚀 Quick start
 
-
-A step by step series of examples that tell you have to get a development env running
-
-# Clone The Repo
-
-The first step would be to clone this repo in a folder in your local machine. To do that you need to run following command in command prompt or in git bash
-$ git clone https://github.com/manupoonia78/Fake-News-Detection.git
-This will copy all the data source file, program files and model into your machine.
-
-
-
-After all the files are saved in a folder in your machine. 
-
-
-# Run the Python Script 
-
-Once you are inside the directory call the prediction.py file, To do this, run below command in anaconda prompt.
-
+```bash
+git clone https://github.com/manupoonia78/Fake-News-Detection.git && cd Fake-News-Detection
+pip install scikit-learn numpy scipy nltk
 python prediction.py
+# Please enter the news text you want to verify: ...
+```
 
-After hitting the enter, program will ask for an input which will be a piece of information or a news headline that you want to verify. Once you paste or type news headline, then press enter.
+<details>
+<summary><b>📊 The LIAR dataset</b></summary>
+<br>
 
-Once you hit the enter, program will take user input (news headline) and will be used by model to classify in one of categories of "True" and "False". Along with classifying the news headline, model will also provide a probability of truth associated with it.
+William Yang Wang, *"Liar, Liar Pants on Fire": A New Benchmark Dataset for Fake News Detection*, ACL 2017. Each statement comes with its label (true, mostly-true, half-true, barely-true, false, pants-fire), subject, speaker, job title, state, party, credit history and context. This project uses the statement and a binary label; the other fields are a natural next step.
+
+<p align="center"><img src="images/ProcessFlow.PNG" width="80%" alt="Process flow"></p>
+
+</details>
+
+**License:** [Apache 2.0](LICENSE).
+
+---
+
+<div align="center">
+
+<a href="https://manupoonia78.github.io/"><img src=".github/assets/btn-portfolio.svg" height="48" alt="Interactive portfolio"></a>
+<a href="https://github.com/manupoonia78"><img src=".github/assets/btn-more.svg" height="48" alt="More projects"></a>
+
+<sub>Made by <a href="https://github.com/manupoonia78">Manu</a>. Explore every project in the <a href="https://manupoonia78.github.io/">interactive portfolio</a>.</sub>
+
+</div>
